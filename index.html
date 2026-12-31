@@ -29,7 +29,7 @@
       border-radius: 12px;
       overflow: hidden;
       background: #4fa8e8;
-      box-shadow: 0 0 30px rgba(255, 158, 181, 0.35);
+      box-shadow: 0 0 30px rgba(255, 158, 181, 0.4);
     }
 
     canvas {
@@ -54,7 +54,7 @@
 
     .hud-btn, .hud-badge {
       pointer-events: auto;
-      background: rgba(255, 214, 224, 0.92);
+      background: rgba(255, 224, 235, 0.92);
       border: 3px solid #d45d79;
       color: #5a1f32;
       padding: 6px 12px;
@@ -87,7 +87,7 @@
       width: 58px;
       height: 58px;
       border-radius: 50%;
-      background: rgba(255, 182, 193, 0.85);
+      background: rgba(255, 182, 193, 0.88);
       border: 3px solid #fff;
       color: #6b1d36;
       font-size: 24px;
@@ -101,7 +101,7 @@
 
     .ctrl-btn:active { transform: scale(0.92); background: #ff9eb5; }
 
-    /* النوافذ المنبثقة (بداية / خريطة / رسالة) */
+    /* النوافذ المنبثقة */
     .overlay {
       position: absolute;
       inset: 0;
@@ -122,13 +122,14 @@
       border: 4px solid #ff85a2;
       border-radius: 16px;
       padding: 20px 24px;
-      max-width: 420px;
-      width: 90%;
+      max-width: 440px;
+      width: 92%;
       box-shadow: 0 10px 25px rgba(0,0,0,0.35);
     }
 
     .card h2 { margin-top: 0; color: #c93b63; }
     .card p { line-height: 1.7; font-size: 15px; }
+    .card img { width: 72px; height: 72px; image-rendering: pixelated; margin-bottom: 8px; }
 
     .start-btn {
       background: #ff6b93;
@@ -175,7 +176,7 @@
   <div class="overlay" id="startScreen">
     <div class="card">
       <h2>مغامرة عيد ميلاد ريتا</h2>
-      <p>تحركي في العالم، ابحثي عن الخريطة المخفية، وادخلي البوابة عشان توصلين للمفاجأة!</p>
+      <p>تمشي في الغابة، ابحثي عن الخريطة المخفية، وتوجهي للكوخ عشان توصلين للمكان السري والمفاجأة!</p>
       <button class="start-btn" id="startBtn">ابدئي اللعب</button>
     </div>
   </div>
@@ -183,8 +184,9 @@
   <!-- نافذة الخريطة -->
   <div class="overlay hidden" id="mapModal">
     <div class="card">
+      <img src="Photoroom_٢٠٢٦١٢٣١_٢١٠٦١٣.png" alt="خريطة" />
       <h2>خريطة المغامرة</h2>
-      <p id="mapStatus">المسار: البداية ⬅️ الخريطة ⬅️ البوابة ⬅️ المكان المخفي</p>
+      <p id="mapStatus">المسار: الغابة ⬅️ الخريطة ⬅️ الكوخ ⬅️ الغرفة السرية ⬅️ المفاجأة</p>
       <button class="start-btn" id="closeMapBtn">إغلاق</button>
     </div>
   </div>
@@ -192,6 +194,7 @@
   <!-- نافذة الرسالة النهائية -->
   <div class="overlay hidden" id="endModal">
     <div class="card">
+      <img src="Photoroom_٢٠٢٦١٢٣١_٢١٠٦٥٨.png" alt="رسالة" />
       <h2>كل عام وأنتِ بألف خير يا ريتا!</h2>
       <p>
         سويت لك هاللعبة الصغيرة خصيصاً ليوم ميلادك.
@@ -204,49 +207,53 @@
 
 <script>
 // =========================================================
-// 1. أسماء ملفاتك — عدّلي فقط اللي بين علامات التنصيص هنا!
+// أسماء صورك وملفات الصوت كما هي في GitHub
 // =========================================================
 const ASSETS = {
-  // الصور (ضعي الاسم بالضبط مثل ما هو في GitHub)
   sky1: "IMG_6550.jpeg",
-  clouds: "clouds.png",      // صورة الغيوم
-  ground1: "ground1.png",    // صورة الأرضية العشبية
-  tree: "tree.png",          // صورة الشجرة
-  cat: "cat.png",            // صورة القطة
-  chicken: "chicken.png",    // صورة الدجاجة
-  mapItem: "map.png",        // صورة الخريطة
-  door: "door.png",          // صورة الباب / البوابة
-  room2: "room.png",         // صورة غرفة المدفأة (العالم الثاني)
-  chest: "chest.png",        // صورة صندوق الكنز
-  player: "player.png",      // صورة شخصية ريتا
+  player: "Photoroom_٢٠٢٦١٢٣١_٢١٠٣٣٠.png",
+  forestBg: "F44520F9-666A-4D47-8C83-41B9749D9585.jpeg",
+  houseClosed: "E29F3544-C5B7-44A5-B912-97CBBC9391CA.png",
+  houseOpen: "92B9F190-56FC-40B7-B3BF-F324288893F1.png",
+  roomDark: "F50CD8B1-E034-47B2-B01C-F4F94D1C2EF6.png",
+  roomParty: "63ECF3C4-46AF-4338-A8C7-F3ACB6462662.jpeg",
+  clouds: "Photoroom_٢٠٢٦١٢٣١_٢١٠٤٠٢.png",
+  ground1: "Photoroom_٢٠٢٦١٢٣١_٢١٠٤١٩.png",
+  bushes: "Photoroom_٢٠٢٦١٢٣١_٢١٠٤٥٠.png",
+  trees: "Photoroom_٢٠٢٦١٢٣١_٢١٠٥٠٩.png",
+  cat: "Photoroom_٢٠٢٦١٢٣١_٢١٠٥٢٧.png",
+  chicken: "Photoroom_٢٠٢٦١٢٣١_٢١٠٥٤٨.png",
+  mapItem: "Photoroom_٢٠٢٦١٢٣١_٢١٠٦١٣.png",
+  book: "Photoroom_٢٠٢٦١٢٣١_٢١٠٦٣٩.png",
+  letter: "Photoroom_٢٠٢٦١٢٣١_٢١٠٦٥٨.png",
+  portalDoor: "Photoroom_٢٠٢٦١٢٣١_٢١٠٩٠٥.png",
 
-  // مقاطع الصوت الـ 3 اللي رفعتيهم
-  music1: "authenticated_video_1d4998f053bc5e731c7b5bfd2bc1d9fd9339bb9a66ee65870f536cafad093d80.mp3",
-  music2: "authenticated_video_fc26dc415c412743751964db506b1e1f763381111de2a83adfac927e770371ad.mp3",
-  music3: "authenticated_video_760090cf16bb96a6ad6a764fe03ff576014d77b970427e8b2e06f0c5a407c755.mp3"
+  // مقاطع الصوت الـ 3
+  musicCalm: "authenticated_video_1d4998f053bc5e731c7b5bfd2bc1d9fd9339bb9a66ee65870f536cafad093d80.mp3",
+  musicBirthday: "authenticated_video_fc26dc415c412743751964db506b1e1f763381111de2a83adfac927e770371ad.mp3",
+  musicMystery: "authenticated_video_760090cf16bb96a6ad6a764fe03ff576014d77b970427e8b2e06f0c5a407c755.mp3"
 };
 // =========================================================
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-// تحميل الصور بأمان (حتى لو اسم صورة مو مطابق، ما تعلق اللعبة)
 const imgs = {};
 Object.keys(ASSETS).forEach(key => {
   if (!key.startsWith("music")) {
     const img = new Image();
-    img.src = ASSETS[key];
+    img.src = encodeURI(ASSETS[key]);
     img.loaded = false;
     img.onload = () => img.loaded = true;
     imgs[key] = img;
   }
 });
 
-// إعداد الـ 3 مقاطع صوت
+// الصوت
 const audios = {
-  1: new Audio(ASSETS.music1),
-  2: new Audio(ASSETS.music2),
-  3: new Audio(ASSETS.music3)
+  1: new Audio(ASSETS.musicCalm),
+  2: new Audio(ASSETS.musicMystery),
+  3: new Audio(ASSETS.musicBirthday)
 };
 Object.values(audios).forEach(a => a.loop = true);
 let currentTrack = 0;
@@ -269,48 +276,49 @@ document.getElementById("soundBtn").onclick = () => {
   }
 };
 
-// حالة اللعبة
-const WORLD_WIDTH = 2400; // طول العالم الأول
-const GROUND_Y = 440;
-let scene = 1; // 1 = العالم الأول، 2 = المكان المخفي
+// متغيرات العالم
+const WORLD_WIDTH = 2880; // 3 شاشات بعرض 960
+const GROUND_Y = 445;
+let scene = 1; // 1: الغابة والكوخ، 2: الغرفة السرية المظلمة، 3: حفلة يوم الميلاد
 let hasMap = false;
 let gameStarted = false;
-let chestOpened = false;
+let giftOpened = false;
 let cameraX = 0;
+let tick = 0;
 
 // الغيوم المتحركة
 const clouds = [
-  { x: 100, y: 60, w: 140, speed: 0.3 },
-  { x: 420, y: 110, w: 110, speed: 0.2 },
-  { x: 780, y: 50, w: 160, speed: 0.35 },
-  { x: 1100, y: 90, w: 130, speed: 0.25 }
+  { x: 60, y: 40, w: 180, speed: 0.35 },
+  { x: 380, y: 85, w: 150, speed: 0.25 },
+  { x: 700, y: 35, w: 200, speed: 0.4 }
 ];
 
-// حيوانات تتحرك في العالم الأول
+// الحيوانات المتحركة
 const animals = [
-  { type: "cat", x: 500, dir: 1, minX: 400, maxX: 650, speed: 0.8 },
-  { type: "chicken", x: 1150, dir: -1, minX: 1000, maxX: 1300, speed: 1.0 }
+  { type: "cat", x: 520, dir: 1, minX: 400, maxX: 680, speed: 0.9 },
+  { type: "chicken", x: 1220, dir: -1, minX: 1080, maxX: 1380, speed: 1.1 }
 ];
 
-// عناصر العالم الأول
-const mapItem = { x: 920, y: GROUND_Y - 55, w: 48, h: 48 };
-const doorItem = { x: 2150, y: GROUND_Y - 120, w: 80, h: 120 };
-const chestItem = { x: 440, y: GROUND_Y - 70, w: 72, h: 70 };
+// مواقع العناصر
+const mapItem = { x: 860, y: GROUND_Y - 58, w: 54, h: 54 };
+const houseDoorX = 2590;
+const secretItem = { x: 480, y: GROUND_Y - 75, w: 68, h: 68 };
 
 // اللاعب (ريتا)
 const player = {
   x: 120,
-  y: GROUND_Y - 70,
-  w: 56,
-  h: 70,
+  y: GROUND_Y - 82,
+  w: 60,
+  h: 82,
   vx: 0,
   vy: 0,
-  speed: 5,
+  speed: 5.5,
   jumping: false,
-  facing: 1
+  facing: 1, // 1: يمين، -1: يسار
+  moving: false
 };
 
-// التحكم
+// التحكم بالكيبورد واللمس
 const keys = { left: false, right: false, jump: false };
 
 window.addEventListener("keydown", e => {
@@ -334,7 +342,6 @@ bindTouch("btnLeft", "left");
 bindTouch("btnRight", "right");
 bindTouch("btnJump", "jump");
 
-// الأزرار والنوافذ
 document.getElementById("startBtn").onclick = () => {
   document.getElementById("startScreen").classList.add("hidden");
   gameStarted = true;
@@ -342,8 +349,8 @@ document.getElementById("startBtn").onclick = () => {
 };
 document.getElementById("mapBtn").onclick = () => {
   document.getElementById("mapStatus").textContent = hasMap
-    ? "أخذتي الخريطة! كمّلي يمين عشان تلقين البوابة."
-    : "لازم تلاقين الخريطة أولاً في طريقك يمين.";
+    ? "أخذتي الخريطة! كمّلي يمين لين توصلين للكوخ وادخلي الباب المضيء."
+    : "لازم تلاقين الخريطة أولاً في طريقك بالغابة.";
   document.getElementById("mapModal").classList.remove("hidden");
 };
 document.getElementById("closeMapBtn").onclick = () => {
@@ -352,11 +359,12 @@ document.getElementById("closeMapBtn").onclick = () => {
 
 function update() {
   if (!gameStarted) return;
+  tick++;
 
   // حركة الغيوم
   clouds.forEach(c => {
     c.x -= c.speed;
-    if (c.x < -200) c.x = canvas.width + 100;
+    if (c.x < -220) c.x = canvas.width + 80;
   });
 
   // حركة الحيوانات
@@ -367,8 +375,9 @@ function update() {
 
   // حركة اللاعب
   player.vx = 0;
-  if (keys.left) { player.vx = -player.speed; player.facing = -1; }
-  if (keys.right) { player.vx = player.speed; player.facing = 1; }
+  player.moving = false;
+  if (keys.left) { player.vx = -player.speed; player.facing = -1; player.moving = true; }
+  if (keys.right) { player.vx = player.speed; player.facing = 1; player.moving = true; }
   if (keys.jump && !player.jumping) {
     player.vy = -13;
     player.jumping = true;
@@ -389,41 +398,67 @@ function update() {
     cameraX = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, player.x - canvas.width / 2 + player.w / 2));
 
     // التقاط الخريطة
-    if (!hasMap && Math.abs(player.x - mapItem.x) < 50 && Math.abs(player.y - mapItem.y) < 60) {
+    if (!hasMap && Math.abs(player.x - mapItem.x) < 55 && Math.abs(player.y - mapItem.y) < 70) {
       hasMap = true;
-      document.getElementById("objectiveText").textContent = "المهمة: ادخلي البوابة!";
+      document.getElementById("objectiveText").textContent = "المهمة: اتجهي للكوخ وادخلي الباب!";
     }
 
-    // دخول البوابة
-    if (hasMap && Math.abs(player.x - doorItem.x) < 60) {
+    // دخول باب الكوخ
+    if (hasMap && player.x > houseDoorX - 70) {
       scene = 2;
       player.x = 120;
       cameraX = 0;
-      document.getElementById("objectiveText").textContent = "المهمة: افتحي صندوق الكنز";
+      document.getElementById("objectiveText").textContent = "المهمة: اكتشفي الكتاب السحري";
       playMusic(2);
     }
   } else if (scene === 2) {
     player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
 
-    // فتح صندوق الكنز
-    if (!chestOpened && Math.abs(player.x - chestItem.x) < 65) {
-      chestOpened = true;
+    // لمس الكتاب السحري -> التحول لحفلة عيد الميلاد
+    if (Math.abs(player.x - secretItem.x) < 60) {
+      scene = 3;
+      document.getElementById("objectiveText").textContent = "مفاجأة يوم الميلاد!";
       playMusic(3);
+    }
+  } else if (scene === 3) {
+    player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+
+    // فتح الظرف الوردي والرسالة
+    if (!giftOpened && Math.abs(player.x - secretItem.x) < 65) {
+      giftOpened = true;
       document.getElementById("endModal").classList.remove("hidden");
     }
   }
 }
 
-function drawFallbackRect(x, y, w, h, color, label) {
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = "#fff";
-  ctx.strokeRect(x, y, w, h);
-  if (label) {
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 12px Tahoma";
-    ctx.textAlign = "center";
-    ctx.fillText(label, x + w/2, y + h/2 + 4);
+// رسم شخصية ريتا مع تقطيع الإطارات (Sprite Sheet 3x4)
+function drawPlayer(x, y, w, h) {
+  const img = imgs.player;
+  if (!img || !img.loaded) {
+    ctx.fillStyle = "#ff6b93";
+    ctx.fillRect(x, y, w, h);
+    return;
+  }
+  const cols = 3, rows = 4;
+  const fw = img.width / cols;
+  const fh = img.height / rows;
+  const row = player.facing === -1 ? 1 : 2; // الصف 1 لليسار، الصف 2 لليمين
+  const col = player.moving ? (Math.floor(tick / 8) % 3) : 1;
+  ctx.drawImage(img, col * fw, row * fh, fw, fh, x, y, w, h);
+}
+
+// رسم القطة والدجاجة
+function drawAnimal(a) {
+  const img = imgs[a.type];
+  if (!img || !img.loaded) return;
+  if (a.type === "cat") {
+    const fw = img.width / 4;
+    const fh = img.height / 8;
+    const row = a.dir === 1 ? 1 : 3;
+    const col = Math.floor(tick / 10) % 4;
+    ctx.drawImage(img, col * fw, row * fh, fw, fh, a.x, GROUND_Y - 52, 54, 54);
+  } else {
+    ctx.drawImage(img, 0, 0, img.width / 5, img.height / 2, a.x, GROUND_Y - 40, 44, 44);
   }
 }
 
@@ -432,101 +467,58 @@ function draw() {
 
   if (scene === 1) {
     // السماء
-    if (imgs.sky1.loaded) {
-      ctx.drawImage(imgs.sky1, 0, 0, canvas.width, canvas.height);
-    } else {
-      ctx.fillStyle = "#4fa8e8";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
+    if (imgs.sky1.loaded) ctx.drawImage(imgs.sky1, 0, 0, canvas.width, canvas.height);
 
-    // الغيوم
+    // الغيوم المتحركة
     clouds.forEach(c => {
       if (imgs.clouds.loaded) {
-        ctx.drawImage(imgs.clouds, c.x, c.y, c.w, 60);
-      } else {
-        ctx.fillStyle = "rgba(255,255,255,0.85)";
-        ctx.fillRect(c.x, c.y, c.w, 34);
+        ctx.drawImage(imgs.clouds, 0, 0, imgs.clouds.width / 2, imgs.clouds.height / 3, c.x, c.y, c.w, 64);
       }
     });
 
     ctx.save();
     ctx.translate(-cameraX, 0);
 
-    // الأرضية المتكررة
-    for (let x = 0; x < WORLD_WIDTH; x += 240) {
-      if (imgs.ground1.loaded) {
-        ctx.drawImage(imgs.ground1, x, GROUND_Y, 240, 100);
-      } else {
-        ctx.fillStyle = "#4caf50";
-        ctx.fillRect(x, GROUND_Y, 240, 22);
-        ctx.fillStyle = "#6d4c41";
-        ctx.fillRect(x, GROUND_Y + 22, 240, 78);
-      }
+    // خلفيات الغابة المتتالية + الكوخ في النهاية
+    if (imgs.forestBg.loaded) {
+      ctx.drawImage(imgs.forestBg, 0, 0, 960, 540);
+      ctx.drawImage(imgs.forestBg, 960, 0, 960, 540);
+    }
+    const houseImg = hasMap ? imgs.houseOpen : imgs.houseClosed;
+    if (houseImg.loaded) {
+      ctx.drawImage(houseImg, 1920, 0, 960, 540);
     }
 
-    // أشجار للزينة
-    [260, 700, 1450, 1850].forEach(tx => {
-      if (imgs.tree.loaded) {
-        ctx.drawImage(imgs.tree, tx, GROUND_Y - 140, 110, 140);
-      }
-    });
+    // الحيوانات
+    animals.forEach(drawAnimal);
 
-    // الحيوانات المتحركة
-    animals.forEach(a => {
-      const img = imgs[a.type];
-      if (img && img.loaded) {
-        ctx.drawImage(img, a.x, GROUND_Y - 45, 45, 45);
-      } else {
-        drawFallbackRect(a.x, GROUND_Y - 35, 35, 35, a.type === "cat" ? "#777" : "#ffd54f", a.type === "cat" ? "قطة" : "دجاجة");
-      }
-    });
-
-    // الخريطة
-    if (!hasMap) {
-      if (imgs.mapItem.loaded) {
-        ctx.drawImage(imgs.mapItem, mapItem.x, mapItem.y, mapItem.w, mapItem.h);
-      } else {
-        drawFallbackRect(mapItem.x, mapItem.y, mapItem.w, mapItem.h, "#f4c430", "خريطة");
-      }
+    // الخريطة (تنط بخفة لتلفت النظر)
+    if (!hasMap && imgs.mapItem.loaded) {
+      const floatY = Math.sin(tick * 0.08) * 6;
+      ctx.drawImage(imgs.mapItem, mapItem.x, mapItem.y + floatY, mapItem.w, mapItem.h);
     }
 
-    // البوابة
-    if (imgs.door.loaded) {
-      ctx.drawImage(imgs.door, doorItem.x, doorItem.y, doorItem.w, doorItem.h);
-    } else {
-      drawFallbackRect(doorItem.x, doorItem.y, doorItem.w, doorItem.h, "#8b4513", "بوابة");
-    }
-
-    // اللاعب
-    if (imgs.player.loaded) {
-      ctx.drawImage(imgs.player, player.x, player.y, player.w, player.h);
-    } else {
-      drawFallbackRect(player.x, player.y, player.w, player.h, "#ff6b93", "ريتا");
-    }
-
+    // ريتا
+    drawPlayer(player.x, player.y, player.w, player.h);
     ctx.restore();
-  } else {
-    // العالم الثاني (غرفة المدفأة)
-    if (imgs.room2.loaded) {
-      ctx.drawImage(imgs.room2, 0, 0, canvas.width, canvas.height);
-    } else {
-      ctx.fillStyle = "#3a2449";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
 
-    // صندوق الكنز
-    if (imgs.chest.loaded) {
-      ctx.drawImage(imgs.chest, chestItem.x, chestItem.y, chestItem.w, chestItem.h);
-    } else {
-      drawFallbackRect(chestItem.x, chestItem.y, chestItem.w, chestItem.h, "#c78b36", "كنز");
+  } else if (scene === 2) {
+    // الغرفة المظلمة / السرية
+    if (imgs.roomDark.loaded) ctx.drawImage(imgs.roomDark, 0, 0, canvas.width, canvas.height);
+    if (imgs.book.loaded) {
+      const floatY = Math.sin(tick * 0.08) * 6;
+      ctx.drawImage(imgs.book, secretItem.x, secretItem.y + floatY, secretItem.w, secretItem.h);
     }
+    drawPlayer(player.x, player.y, player.w, player.h);
 
-    // اللاعب
-    if (imgs.player.loaded) {
-      ctx.drawImage(imgs.player, player.x, player.y, player.w, player.h);
-    } else {
-      drawFallbackRect(player.x, player.y, player.w, player.h, "#ff6b93", "ريتا");
+  } else if (scene === 3) {
+    // غرفة حفلة عيد الميلاد
+    if (imgs.roomParty.loaded) ctx.drawImage(imgs.roomParty, 0, 0, canvas.width, canvas.height);
+    if (!giftOpened && imgs.letter.loaded) {
+      const floatY = Math.sin(tick * 0.08) * 6;
+      ctx.drawImage(imgs.letter, secretItem.x, secretItem.y - 20 + floatY, 72, 72);
     }
+    drawPlayer(player.x, player.y, player.w, player.h);
   }
 }
 
