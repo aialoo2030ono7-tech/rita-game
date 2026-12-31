@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مغامرة عيد ميلاد ريتا</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #1a1025;
+      font-family: Tahoma, Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    #game-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 960px;
+      max-height: 540px;
+      border: 4px solid #ff9eb5;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #4fa8e8;
+      box-shadow: 0 0 30px rgba(255, 158, 181, 0.35);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* الشريط العلوي */
+    .hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-btn, .hud-badge {
+      pointer-events: auto;
+      background: rgba(255, 214, 224, 0.92);
+      border: 3px solid #d45d79;
+      color: #5a1f32;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* لوحة التحكم (أزرار اللمس والماوس) */
+    .controls {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .ctrl-group {
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .ctrl-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(255, 182, 193, 0.85);
+      border: 3px solid #fff;
+      color: #6b1d36;
+      font-size: 24px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+
+    .ctrl-btn:active { transform: scale(0.92); background: #ff9eb5; }
+
+    /* النوافذ المنبثقة (بداية / خريطة / رسالة) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(25, 12, 36, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .card {
+      background: #fff0f5;
+      color: #5a1f32;
+      border: 4px solid #ff85a2;
+      border-radius: 16px;
+      padding: 20px 24px;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+
+    .card h2 { margin-top: 0; color: #c93b63; }
+    .card p { line-height: 1.7; font-size: 15px; }
+
+    .start-btn {
+      background: #ff6b93;
+      color: #fff;
+      border: 3px solid #fff;
+      padding: 10px 26px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .start-btn:hover { background: #e84e78; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+  <!-- الشريط العلوي -->
+  <div class="hud">
+    <div style="display:flex; gap:8px;">
+      <button class="hud-btn" id="soundBtn">الصوت: تشغيل</button>
+      <button class="hud-btn" id="mapBtn">الخريطة</button>
+    </div>
+    <div class="hud-badge" id="objectiveText">المهمة: ابحثي عن الخريطة</div>
+  </div>
+
+  <!-- لوحة التحكم -->
+  <div class="controls">
+    <div class="ctrl-group">
+      <button class="ctrl-btn" id="btnRight">▶</button>
+      <button class="ctrl-btn" id="btnLeft">◀</button>
+    </div>
+    <div class="ctrl-group">
+      <button class="ctrl-btn" id="btnJump">▲</button>
+    </div>
+  </div>
+
+  <!-- شاشة البداية -->
+  <div class="overlay" id="startScreen">
+    <div class="card">
+      <h2>مغامرة عيد ميلاد ريتا</h2>
+      <p>تحركي في العالم، ابحثي عن الخريطة المخفية، وادخلي البوابة عشان توصلين للمفاجأة!</p>
+      <button class="start-btn" id="startBtn">ابدئي اللعب</button>
+    </div>
+  </div>
+
+  <!-- نافذة الخريطة -->
+  <div class="overlay hidden" id="mapModal">
+    <div class="card">
+      <h2>خريطة المغامرة</h2>
+      <p id="mapStatus">المسار: البداية ⬅️ الخريطة ⬅️ البوابة ⬅️ المكان المخفي</p>
+      <button class="start-btn" id="closeMapBtn">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- نافذة الرسالة النهائية -->
+  <div class="overlay hidden" id="endModal">
+    <div class="card">
+      <h2>كل عام وأنتِ بألف خير يا ريتا!</h2>
+      <p>
+        سويت لك هاللعبة الصغيرة خصيصاً ليوم ميلادك.
+        الله يديم صداقتنا ويسعد أيامك دايماً، وأتمنى لك سنة مليانة فرح ومفاجآت حلوة!
+      </p>
+      <button class="start-btn" onclick="location.reload()">إعادة اللعب</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// 1. أسماء ملفاتك — عدّلي فقط اللي بين علامات التنصيص هنا!
+// =========================================================
+const ASSETS = {
+  // الصور (ضعي الاسم بالضبط مثل ما هو في GitHub)
+  sky1: "IMG_6550.jpeg",
+  clouds: "clouds.png",      // صورة الغيوم
+  ground1: "ground1.png",    // صورة الأرضية العشبية
+  tree: "tree.png",          // صورة الشجرة
+  cat: "cat.png",            // صورة القطة
+  chicken: "chicken.png",    // صورة الدجاجة
+  mapItem: "map.png",        // صورة الخريطة
+  door: "door.png",          // صورة الباب / البوابة
+  room2: "room.png",         // صورة غرفة المدفأة (العالم الثاني)
+  chest: "chest.png",        // صورة صندوق الكنز
+  player: "player.png",      // صورة شخصية ريتا
+
+  // مقاطع الصوت الـ 3 اللي رفعتيهم
+  music1: "authenticated_video_1d4998f053bc5e731c7b5bfd2bc1d9fd9339bb9a66ee65870f536cafad093d80.mp3",
+  music2: "authenticated_video_fc26dc415c412743751964db506b1e1f763381111de2a83adfac927e770371ad.mp3",
+  music3: "authenticated_video_760090cf16bb96a6ad6a764fe03ff576014d77b970427e8b2e06f0c5a407c755.mp3"
+};
+// =========================================================
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// تحميل الصور بأمان (حتى لو اسم صورة مو مطابق، ما تعلق اللعبة)
+const imgs = {};
+Object.keys(ASSETS).forEach(key => {
+  if (!key.startsWith("music")) {
+    const img = new Image();
+    img.src = ASSETS[key];
+    img.loaded = false;
+    img.onload = () => img.loaded = true;
+    imgs[key] = img;
+  }
+});
+
+// إعداد الـ 3 مقاطع صوت
+const audios = {
+  1: new Audio(ASSETS.music1),
+  2: new Audio(ASSETS.music2),
+  3: new Audio(ASSETS.music3)
+};
+Object.values(audios).forEach(a => a.loop = true);
+let currentTrack = 0;
+let soundEnabled = true;
+
+function playMusic(trackNum) {
+  if (!soundEnabled || currentTrack === trackNum) return;
+  Object.values(audios).forEach(a => { a.pause(); a.currentTime = 0; });
+  currentTrack = trackNum;
+  audios[trackNum].play().catch(() => {});
+}
+
+document.getElementById("soundBtn").onclick = () => {
+  soundEnabled = !soundEnabled;
+  document.getElementById("soundBtn").textContent = soundEnabled ? "الصوت: تشغيل" : "الصوت: مكتوم";
+  if (!soundEnabled) {
+    Object.values(audios).forEach(a => a.pause());
+  } else if (currentTrack > 0) {
+    audios[currentTrack].play().catch(() => {});
+  }
+};
+
+// حالة اللعبة
+const WORLD_WIDTH = 2400; // طول العالم الأول
+const GROUND_Y = 440;
+let scene = 1; // 1 = العالم الأول، 2 = المكان المخفي
+let hasMap = false;
+let gameStarted = false;
+let chestOpened = false;
+let cameraX = 0;
+
+// الغيوم المتحركة
+const clouds = [
+  { x: 100, y: 60, w: 140, speed: 0.3 },
+  { x: 420, y: 110, w: 110, speed: 0.2 },
+  { x: 780, y: 50, w: 160, speed: 0.35 },
+  { x: 1100, y: 90, w: 130, speed: 0.25 }
+];
+
+// حيوانات تتحرك في العالم الأول
+const animals = [
+  { type: "cat", x: 500, dir: 1, minX: 400, maxX: 650, speed: 0.8 },
+  { type: "chicken", x: 1150, dir: -1, minX: 1000, maxX: 1300, speed: 1.0 }
+];
+
+// عناصر العالم الأول
+const mapItem = { x: 920, y: GROUND_Y - 55, w: 48, h: 48 };
+const doorItem = { x: 2150, y: GROUND_Y - 120, w: 80, h: 120 };
+const chestItem = { x: 440, y: GROUND_Y - 70, w: 72, h: 70 };
+
+// اللاعب (ريتا)
+const player = {
+  x: 120,
+  y: GROUND_Y - 70,
+  w: 56,
+  h: 70,
+  vx: 0,
+  vy: 0,
+  speed: 5,
+  jumping: false,
+  facing: 1
+};
+
+// التحكم
+const keys = { left: false, right: false, jump: false };
+
+window.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft" || e.key === "a") keys.left = true;
+  if (e.key === "ArrowRight" || e.key === "d") keys.right = true;
+  if (e.key === "ArrowUp" || e.key === "w" || e.key === " ") keys.jump = true;
+});
+window.addEventListener("keyup", e => {
+  if (e.key === "ArrowLeft" || e.key === "a") keys.left = false;
+  if (e.key === "ArrowRight" || e.key === "d") keys.right = false;
+  if (e.key === "ArrowUp" || e.key === "w" || e.key === " ") keys.jump = false;
+});
+
+function bindTouch(id, key) {
+  const el = document.getElementById(id);
+  el.addEventListener("pointerdown", e => { e.preventDefault(); keys[key] = true; });
+  el.addEventListener("pointerup", e => { e.preventDefault(); keys[key] = false; });
+  el.addEventListener("pointerleave", () => keys[key] = false);
+}
+bindTouch("btnLeft", "left");
+bindTouch("btnRight", "right");
+bindTouch("btnJump", "jump");
+
+// الأزرار والنوافذ
+document.getElementById("startBtn").onclick = () => {
+  document.getElementById("startScreen").classList.add("hidden");
+  gameStarted = true;
+  playMusic(1);
+};
+document.getElementById("mapBtn").onclick = () => {
+  document.getElementById("mapStatus").textContent = hasMap
+    ? "أخذتي الخريطة! كمّلي يمين عشان تلقين البوابة."
+    : "لازم تلاقين الخريطة أولاً في طريقك يمين.";
+  document.getElementById("mapModal").classList.remove("hidden");
+};
+document.getElementById("closeMapBtn").onclick = () => {
+  document.getElementById("mapModal").classList.add("hidden");
+};
+
+function update() {
+  if (!gameStarted) return;
+
+  // حركة الغيوم
+  clouds.forEach(c => {
+    c.x -= c.speed;
+    if (c.x < -200) c.x = canvas.width + 100;
+  });
+
+  // حركة الحيوانات
+  animals.forEach(a => {
+    a.x += a.speed * a.dir;
+    if (a.x > a.maxX || a.x < a.minX) a.dir *= -1;
+  });
+
+  // حركة اللاعب
+  player.vx = 0;
+  if (keys.left) { player.vx = -player.speed; player.facing = -1; }
+  if (keys.right) { player.vx = player.speed; player.facing = 1; }
+  if (keys.jump && !player.jumping) {
+    player.vy = -13;
+    player.jumping = true;
+  }
+
+  player.vy += 0.65;
+  player.x += player.vx;
+  player.y += player.vy;
+
+  if (player.y >= GROUND_Y - player.h) {
+    player.y = GROUND_Y - player.h;
+    player.vy = 0;
+    player.jumping = false;
+  }
+
+  if (scene === 1) {
+    player.x = Math.max(0, Math.min(WORLD_WIDTH - player.w, player.x));
+    cameraX = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, player.x - canvas.width / 2 + player.w / 2));
+
+    // التقاط الخريطة
+    if (!hasMap && Math.abs(player.x - mapItem.x) < 50 && Math.abs(player.y - mapItem.y) < 60) {
+      hasMap = true;
+      document.getElementById("objectiveText").textContent = "المهمة: ادخلي البوابة!";
+    }
+
+    // دخول البوابة
+    if (hasMap && Math.abs(player.x - doorItem.x) < 60) {
+      scene = 2;
+      player.x = 120;
+      cameraX = 0;
+      document.getElementById("objectiveText").textContent = "المهمة: افتحي صندوق الكنز";
+      playMusic(2);
+    }
+  } else if (scene === 2) {
+    player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+
+    // فتح صندوق الكنز
+    if (!chestOpened && Math.abs(player.x - chestItem.x) < 65) {
+      chestOpened = true;
+      playMusic(3);
+      document.getElementById("endModal").classList.remove("hidden");
+    }
+  }
+}
+
+function drawFallbackRect(x, y, w, h, color, label) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = "#fff";
+  ctx.strokeRect(x, y, w, h);
+  if (label) {
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 12px Tahoma";
+    ctx.textAlign = "center";
+    ctx.fillText(label, x + w/2, y + h/2 + 4);
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (scene === 1) {
+    // السماء
+    if (imgs.sky1.loaded) {
+      ctx.drawImage(imgs.sky1, 0, 0, canvas.width, canvas.height);
+    } else {
+      ctx.fillStyle = "#4fa8e8";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // الغيوم
+    clouds.forEach(c => {
+      if (imgs.clouds.loaded) {
+        ctx.drawImage(imgs.clouds, c.x, c.y, c.w, 60);
+      } else {
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.fillRect(c.x, c.y, c.w, 34);
+      }
+    });
+
+    ctx.save();
+    ctx.translate(-cameraX, 0);
+
+    // الأرضية المتكررة
+    for (let x = 0; x < WORLD_WIDTH; x += 240) {
+      if (imgs.ground1.loaded) {
+        ctx.drawImage(imgs.ground1, x, GROUND_Y, 240, 100);
+      } else {
+        ctx.fillStyle = "#4caf50";
+        ctx.fillRect(x, GROUND_Y, 240, 22);
+        ctx.fillStyle = "#6d4c41";
+        ctx.fillRect(x, GROUND_Y + 22, 240, 78);
+      }
+    }
+
+    // أشجار للزينة
+    [260, 700, 1450, 1850].forEach(tx => {
+      if (imgs.tree.loaded) {
+        ctx.drawImage(imgs.tree, tx, GROUND_Y - 140, 110, 140);
+      }
+    });
+
+    // الحيوانات المتحركة
+    animals.forEach(a => {
+      const img = imgs[a.type];
+      if (img && img.loaded) {
+        ctx.drawImage(img, a.x, GROUND_Y - 45, 45, 45);
+      } else {
+        drawFallbackRect(a.x, GROUND_Y - 35, 35, 35, a.type === "cat" ? "#777" : "#ffd54f", a.type === "cat" ? "قطة" : "دجاجة");
+      }
+    });
+
+    // الخريطة
+    if (!hasMap) {
+      if (imgs.mapItem.loaded) {
+        ctx.drawImage(imgs.mapItem, mapItem.x, mapItem.y, mapItem.w, mapItem.h);
+      } else {
+        drawFallbackRect(mapItem.x, mapItem.y, mapItem.w, mapItem.h, "#f4c430", "خريطة");
+      }
+    }
+
+    // البوابة
+    if (imgs.door.loaded) {
+      ctx.drawImage(imgs.door, doorItem.x, doorItem.y, doorItem.w, doorItem.h);
+    } else {
+      drawFallbackRect(doorItem.x, doorItem.y, doorItem.w, doorItem.h, "#8b4513", "بوابة");
+    }
+
+    // اللاعب
+    if (imgs.player.loaded) {
+      ctx.drawImage(imgs.player, player.x, player.y, player.w, player.h);
+    } else {
+      drawFallbackRect(player.x, player.y, player.w, player.h, "#ff6b93", "ريتا");
+    }
+
+    ctx.restore();
+  } else {
+    // العالم الثاني (غرفة المدفأة)
+    if (imgs.room2.loaded) {
+      ctx.drawImage(imgs.room2, 0, 0, canvas.width, canvas.height);
+    } else {
+      ctx.fillStyle = "#3a2449";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // صندوق الكنز
+    if (imgs.chest.loaded) {
+      ctx.drawImage(imgs.chest, chestItem.x, chestItem.y, chestItem.w, chestItem.h);
+    } else {
+      drawFallbackRect(chestItem.x, chestItem.y, chestItem.w, chestItem.h, "#c78b36", "كنز");
+    }
+
+    // اللاعب
+    if (imgs.player.loaded) {
+      ctx.drawImage(imgs.player, player.x, player.y, player.w, player.h);
+    } else {
+      drawFallbackRect(player.x, player.y, player.w, player.h, "#ff6b93", "ريتا");
+    }
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+
+</body>
+</html>
